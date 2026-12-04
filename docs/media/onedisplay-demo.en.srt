@@ -1,0 +1,120 @@
+1
+00:00:00,400 --> 00:00:02,201
+On a Mac, many external monitors
+
+2
+00:00:02,201 --> 00:00:04,115
+can't be dimmed from the keyboard.
+
+3
+00:00:04,115 --> 00:00:06,760
+So you reach for the buttons behind the screen.
+
+4
+00:00:07,500 --> 00:00:10,362
+OneDisplay puts that control in your menu bar.
+
+5
+00:00:10,362 --> 00:00:12,540
+One click, and the panel slides in.
+
+6
+00:00:12,940 --> 00:00:17,035
+Brightness and volume go straight to the monitor over DDC.
+
+7
+00:00:17,035 --> 00:00:21,200
+Resolution, refresh rate, HDR and input are one click away.
+
+8
+00:00:22,000 --> 00:00:24,200
+Window Snapping opens right beside it.
+
+9
+00:00:25,200 --> 00:00:27,297
+Settings keep the essentials close:
+
+10
+00:00:27,297 --> 00:00:29,213
+optimal setup, keys and startup,
+
+11
+00:00:29,213 --> 00:00:31,310
+and a colour palette for your desk.
+
+12
+00:00:31,900 --> 00:00:33,748
+Six palettes, four premium ones
+
+13
+00:00:33,748 --> 00:00:36,670
+with illustrated backgrounds, and country themes.
+
+14
+00:00:37,500 --> 00:00:39,840
+For everything else, open the main window.
+
+15
+00:00:40,800 --> 00:00:43,623
+Optimal Setup finds the native resolution,
+
+16
+00:00:43,623 --> 00:00:47,790
+the highest refresh rate and HDR, and applies them on request.
+
+17
+00:00:48,400 --> 00:00:51,129
+Window Snapping splits the screen into zones.
+
+18
+00:00:51,129 --> 00:00:53,918
+Hold Shift while dragging to drop a window in,
+
+19
+00:00:53,918 --> 00:00:57,010
+or move it with Control, Option and the arrow keys.
+
+20
+00:00:57,700 --> 00:01:01,045
+In the layout creator, split zones, drag the dividers,
+
+21
+00:01:01,045 --> 00:01:03,460
+and save the result as your own layout.
+
+22
+00:01:04,400 --> 00:01:06,470
+Each Desktop can keep its own layout.
+
+23
+00:01:07,700 --> 00:01:09,086
+Prefer your own colours?
+
+24
+00:01:09,086 --> 00:01:11,280
+Pick three, and save a custom palette.
+
+25
+00:01:12,000 --> 00:01:15,230
+Media keys control the monitor, in steps you choose.
+
+26
+00:01:15,230 --> 00:01:18,770
+It launches at login and restores your levels after wake.
+
+27
+00:01:19,800 --> 00:01:21,776
+Press a key, and OneDisplay shows
+
+28
+00:01:21,776 --> 00:01:24,230
+its own level indicator, in your palette.
+
+29
+00:01:25,800 --> 00:01:27,400
+OneDisplay by Framewright.
+
+30
+00:01:27,400 --> 00:01:29,430
+Your displays, one menu bar away.
+
