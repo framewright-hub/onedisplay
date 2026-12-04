@@ -2,6 +2,12 @@
 
 Versions follow the app's version number. Dates are the days the versions were finished.
 
+## 0.18.0
+
+4 December 2026.
+
+- Two new premium palettes: Burgundy Cream (deep burgundy with cream silk and red blossoms) and Lavender Royal (pale lavender with royal purple silk and lavender sprigs).
+
 ## 0.17.0
 
 4 December 2026. First public release.

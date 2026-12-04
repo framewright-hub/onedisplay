@@ -33,7 +33,7 @@ brightness and volume of external monitors, resolution, refresh rate, HDR, input
 | **Optimal setup** | Finds the native resolution, the highest refresh rate and HDR support, shows what differs and applies it on request. |
 | **Media keys** | Volume and brightness keys control the monitor, in a step you choose: 1, 2 or 5 percent, or the classic 16 steps. The level indicator appears in the centre of the screen in your palette. |
 | **Window snapping** | Hold Shift while dragging a window to drop it into a zone, or move the front window with Control + Option + arrow keys. Seven layouts plus your own from the layout creator, saved per display and per Desktop. |
-| **Themes** | Six colour palettes, four premium palettes with illustrated backgrounds, six country themes and one palette of your own with a built in colour picker (HEX, RGB, CMYK). |
+| **Themes** | Six colour palettes, six premium palettes with illustrated backgrounds, six country themes and one palette of your own with a built in colour picker (HEX, RGB, CMYK). |
 | **Command line** | `onedisplay` for scripts and shortcuts. |
 
 No virtual screens, no streaming, no account, no licence key.
@@ -46,7 +46,7 @@ No virtual screens, no streaming, no account, no licence key.
 
 ![Window snapping and the layout creator](docs/screenshots/main-snapping.png)
 
-![Palettes: Framewright, Coral Navy, Midnight Luxe, Sage Serenity, Burgundy Elegance, Ocean Blue](docs/screenshots/themes-palettes.png)
+![Premium palettes: Midnight Luxe, Sage Serenity, Burgundy Elegance, Ocean Blue, Burgundy Cream, Lavender Royal](docs/screenshots/themes-palettes.png)
 
 ![Country themes: United States, Poland, Germany, Finland, Netherlands, Japan](docs/screenshots/themes-countries.png)
 

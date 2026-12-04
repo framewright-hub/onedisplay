@@ -61,7 +61,7 @@ extension Theme {
     private static let white = Color(hex: 0xFFFFFF)
 
     static let standard: [Theme] = [framewright, midnight, coral, slate, royalGold, electricLime]
-    static let premiumSet: [Theme] = [midnightLuxe, sageSerenity, burgundyElegance, oceanBlue]
+    static let premiumSet: [Theme] = [midnightLuxe, sageSerenity, burgundyElegance, oceanBlue, burgundyCream, lavenderRoyal]
     /// Country themes: a national landmark scene along the bottom, an element of the flag in the top
     /// left corner, and the flag's colours as the palette.
     static let countries: [Theme] = [unitedStates, poland, germany, finland, netherlands, japan]
@@ -213,6 +213,32 @@ extension Theme {
                      accent: sky, onAccent: navy, state: sky, toggleTint: sky,
                      track: Color.black.opacity(0.36), control: Color(hex: 0x081C38, opacity: 0.7), controlText: pale,
                      premium: true, background: "ocean-blue", swatch: Color(hex: 0x134074))
+    }()
+
+    /// Burgundy Cream: deep burgundy with cream silk and red blossoms, cream accent.
+    static let burgundyCream: Theme = {
+        let burgundy = Color(hex: 0x5C0B24), cream = Color(hex: 0xFFF4E6), soft = Color(hex: 0xE6CDB9), gold = Color(hex: 0xD9B77E)
+        return Theme(id: "burgundy-cream", name: "Burgundy Cream",
+                     bg: burgundy, text: cream, muted: soft, icon: gold, status: gold,
+                     card: Color(hex: 0x3D0718, opacity: 0.62), cardEdgeTop: cream.opacity(0.42), cardEdgeBottom: cream.opacity(0.09),
+                     cardText: cream, cardMuted: soft, cardValue: gold, cardAction: cream, cardIcon: gold,
+                     cardControl: cream.opacity(0.14), cardControlText: cream,
+                     accent: cream, onAccent: Color(hex: 0x4A0A1E), state: cream, toggleTint: gold,
+                     track: Color.black.opacity(0.38), control: Color(hex: 0x3D0718, opacity: 0.74), controlText: cream,
+                     premium: true, background: "burgundy-cream", swatch: Color(hex: 0x6A0D2A))
+    }()
+
+    /// Lavender Royal: pale lavender with royal purple silk and lavender sprigs. A light palette.
+    static let lavenderRoyal: Theme = {
+        let deep = Color(hex: 0x3B0A66), royal = Color(hex: 0x6A0DAD), mid = Color(hex: 0x6B45A0), pale = Color(hex: 0xF5EEFF)
+        return Theme(id: "lavender-royal", name: "Lavender Royal",
+                     bg: Color(hex: 0xE6D5FF), text: deep, muted: mid, icon: royal, status: royal,
+                     card: white.opacity(0.56), cardEdgeTop: white.opacity(0.95), cardEdgeBottom: royal.opacity(0.16),
+                     cardText: deep, cardMuted: mid, cardValue: royal, cardAction: deep, cardIcon: royal,
+                     cardControl: royal.opacity(0.12), cardControlText: deep,
+                     accent: royal, onAccent: pale, state: royal, toggleTint: royal,
+                     track: royal.opacity(0.16), control: white.opacity(0.64), controlText: deep,
+                     premium: true, background: "lavender-royal", isLight: true, swatch: Color(hex: 0xC9A0FF))
     }()
 
     /// Framewright brand: navy, brass, cyan, off-white. Dark translucent cards.
