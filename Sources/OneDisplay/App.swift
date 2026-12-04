@@ -55,6 +55,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
+        // ONEDISPLAY_SNAPSHOT_UPDATE=1 shows the update window with the latest release, whatever its version.
+        if let path = env["ONEDISPLAY_SNAPSHOT"], env["ONEDISPLAY_SNAPSHOT_UPDATE"] != nil {
+            Updater.fetchLatest { found, _ in
+                Updater.shared.release = found
+                if env["ONEDISPLAY_SNAPSHOT_UPDATE"] == "failed" { Updater.shared.stage = .failed("The download does not match its checksum.") }
+                UpdateWindowController.shared.show()
+                RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+                typealias Fn = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+                if let number = UpdateWindowController.shared.window?.windowNumber, let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
+                   let img = unsafeBitCast(sym, to: Fn.self)(.null, 1 << 3, UInt32(number), 1 << 0)?.takeRetainedValue() {
+                    try? NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+                }
+                exit(0)
+            }
+            return
+        }
         // ONEDISPLAY_SNAPSHOT_COLLAPSE=1 opens the main window, collapses the sidebar and saves frames of the animation.
         if let path = env["ONEDISPLAY_SNAPSHOT"], env["ONEDISPLAY_SNAPSHOT_COLLAPSE"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {

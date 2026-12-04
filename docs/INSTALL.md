@@ -69,9 +69,15 @@ onedisplay list
 
 ## Updating
 
-OneDisplay checks GitHub for a newer release once a day (switch it off in Updates if you prefer) and whenever you press **Check now**. When a new version exists, **Open release page** takes you to the download.
+OneDisplay checks GitHub for a newer release once a day (switch it off in Updates if you prefer) and whenever you press **Check now**.
 
-To update: quit OneDisplay (Quit in the panel), replace the app in Applications with the new one and open it. Your settings, layouts and palette are kept.
+When a new version exists, a window shows what is new. Click **Install and Relaunch**: OneDisplay downloads the release, checks its checksum and that it is signed by the same developer as the copy you run, replaces itself and starts again. Your settings, layouts and palette are kept, and so is the Accessibility permission.
+
+Versions 0.17.0 and 0.18.0 cannot install updates themselves: download the latest release once by hand, as in steps 1 to 3.
+
+If you built OneDisplay yourself, your copy carries your own signature and refuses the published release. Update from the source instead.
+
+To update by hand at any time: quit OneDisplay, replace the app in Applications with the new one and open it.
 
 ## Uninstalling
 

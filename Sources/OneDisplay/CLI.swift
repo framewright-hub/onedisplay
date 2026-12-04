@@ -19,7 +19,7 @@ enum CLI {
       onedisplay optimal [apply]           show or apply the recommended setup
       onedisplay hdr [on|off]              read or switch HDR
       onedisplay window                    open the panel
-      onedisplay update                    check GitHub for a newer release
+      onedisplay update [install]          check GitHub for a newer release, or install it
       onedisplay vcp <hex code>            raw VCP read (diagnostics)
 
     Option: --display N picks a display from the list (default: the first one).
@@ -39,12 +39,18 @@ enum CLI {
         if cmd == "help" || cmd == "--help" || cmd == "-h" { print(help); return 0 }
         if cmd == "update" {
             var done = false, code: Int32 = 0
-            Updater.fetchLatest { tag, error in
-                if let tag {
-                    let v = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
-                    print(Updater.isNewer(v, than: appVersion) ? "Version \(v) is available: \(Updater.releasesPage.absoluteString)" : "OneDisplay \(appVersion) is the latest version.")
-                } else { print("Could not check for updates. \(error ?? "")"); code = 1 }
-                done = true
+            let install = args.count > 1 && args[1] == "install"
+            Updater.fetchLatest { found, error in
+                defer { done = true }
+                guard let found else { print("Could not check for updates. \(error ?? "")"); code = 1; return }
+                guard Updater.isNewer(found.version, than: appVersion) else { print("OneDisplay \(appVersion) is the latest version."); return }
+                guard install else {
+                    print("Version \(found.version) is available. Install it with `onedisplay update install` or from \(Updater.releasesPage.absoluteString)")
+                    return
+                }
+                print("Installing \(found.version)…")
+                if let failure = Updater.install(found, relaunch: false, progress: { _ in }) { print(failure); code = 1 }
+                else { print("Installed \(found.version). Quit and reopen OneDisplay to use it.") }
             }
             while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
             return code

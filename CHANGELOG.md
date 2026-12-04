@@ -2,6 +2,15 @@
 
 Versions follow the app's version number. Dates are the days the versions were finished.
 
+## 0.19.0
+
+4 December 2026.
+
+- **Updates install from inside the app.** When a newer version is found, a window shows what is new with an **Install and Relaunch** button.
+- OneDisplay downloads the release, checks its checksum and that it is signed by the same developer, replaces itself and restarts. Settings, layouts and palettes are kept.
+- The update window also opens on its own after the daily automatic check finds a new version.
+- `onedisplay update install` does the same from the terminal.
+
 ## 0.18.0
 
 4 December 2026.

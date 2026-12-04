@@ -13,7 +13,7 @@ Where OneDisplay is heading. Nothing here is a promise or a date.
 ## Later
 
 - Named workspaces that restore a whole arrangement of apps and windows.
-- Developer ID signing and notarisation, which would remove the extra step on first launch and allow in-app updates.
+- Developer ID signing and notarisation, which would remove the extra step on first launch.
 
 ## Not verified yet
 

@@ -77,7 +77,7 @@ The [installation guide](docs/INSTALL.md) covers permissions, the `onedisplay` c
 ## Permissions and privacy
 
 - OneDisplay asks for one permission, **Accessibility**, and only when you switch on media keys or window snapping. macOS needs it to let an app read keys and move windows. Everything else works without it.
-- The only network request is the update check: once a day, and when you press Check now, the app asks GitHub for the version number of the latest release. Nothing about you or your Mac is sent, and you can switch the automatic check off in Updates.
+- The only network requests are for updates: once a day, and when you press Check now, the app asks GitHub for the latest release, and it downloads that release when you choose to install it. Nothing about you or your Mac is sent, and you can switch the automatic check off in Updates.
 - No analytics, no account, no telemetry.
 
 ## Using it
@@ -107,7 +107,7 @@ onedisplay mode 3440x1440[@240] [hidpi]
 onedisplay hdr [on|off]              read or switch HDR
 onedisplay optimal [apply]           show or apply the recommended setup
 onedisplay snap <command>            status, layouts, left, right, up, down, fill, zone <n>
-onedisplay update                    check GitHub for a newer release
+onedisplay update [install]          check GitHub for a newer release, or install it
 ```
 
 ## Build from source
@@ -149,7 +149,7 @@ See the [roadmap](docs/ROADMAP.md) for what is planned.
 | `Snapping.swift`, `SnappingViews.swift`, `LayoutEditor.swift` | Window snapping, zones, layout creator |
 | `Theme.swift`, `ThemeEditor.swift` | Palettes, country themes, the custom palette editor |
 | `App.swift`, `Panel.swift`, `MainWindow.swift` | Menu bar item, panel, main window, settings |
-| `Updater.swift` | Update check against GitHub releases |
+| `Updater.swift` | Update check, the update window and the verified install |
 | `CLI.swift` | Command line mode |
 
 View state lives in observable objects rather than `@State`, because the compiler shipped with Command Line Tools lacks the SwiftUI macro plugin.

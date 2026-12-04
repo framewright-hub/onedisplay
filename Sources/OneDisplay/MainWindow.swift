@@ -466,7 +466,7 @@ struct UpdatesPrefs: View {
                 HStack {
                     Text(updater.status ?? "Updates are published as GitHub releases.").foregroundStyle(.secondary)
                     Spacer()
-                    if updater.available != nil { Button("Open Release Page") { updater.openReleasePage() } }
+                    if updater.available != nil { Button("View Update") { UpdateWindowController.shared.show() } }
                     Button("Check Now") { updater.check(manual: true) }
                 }
             }

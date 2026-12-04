@@ -489,7 +489,7 @@ struct UpdatesPane: View {
                     HStack(spacing: 8) {
                         Spacer()
                         if updater.available != nil {
-                            SmallButton(title: "Open release page", primary: true) { updater.openReleasePage() }
+                            SmallButton(title: "View update", primary: true) { UpdateWindowController.shared.show() }
                         }
                         SmallButton(title: "Check now", primary: updater.available == nil) { updater.check(manual: true) }
                     }
