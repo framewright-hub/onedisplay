@@ -97,7 +97,7 @@ struct PanelView: View {
                             .background(Brand.control, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .help("Open OneDisplay")
+                    .help(L("Open OneDisplay"))
                     ForEach(manager.displays) { d in
                         let on = d.key == manager.selected?.key
                         Button { manager.selectedKey = d.key } label: {
@@ -117,20 +117,20 @@ struct PanelView: View {
             if let d = manager.selected {
                 DisplaySection(display: d)
             } else {
-                Card { Text("No active displays").foregroundStyle(Brand.cardMuted) }
+                Card { Text(L("No active displays")).foregroundStyle(Brand.cardMuted) }
             }
 
             HStack(spacing: 8) {
-                FooterButton(title: "Settings", symbol: "gearshape", active: ui.side == .settings) {
+                FooterButton(title: L("Settings"), symbol: "gearshape", active: ui.side == .settings) {
                     PanelController.shared.toggleSide(.settings)
                 }
-                FooterButton(title: "Updates", symbol: "arrow.triangle.2.circlepath", active: ui.side == .updates) {
+                FooterButton(title: L("Updates"), symbol: "arrow.triangle.2.circlepath", active: ui.side == .updates) {
                     PanelController.shared.toggleSide(.updates)
                 }
                 Spacer(minLength: 0)
-                FooterButton(title: "Quit", symbol: "power", active: false) { NSApp.terminate(nil) }
+                FooterButton(title: L("Quit"), symbol: "power", active: false) { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
-                    .help("Quit OneDisplay")
+                    .help(L("Quit OneDisplay"))
             }
             .padding(.top, 2)
             Text(verbatim: "OneDisplay \(appVersion) · by Framewright")
@@ -163,6 +163,8 @@ struct FooterButton: View {
         Button(action: action) {
             Label(title, systemImage: symbol)
                 .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
                 .foregroundStyle(active ? Brand.onAccent : Brand.controlText)
                 .padding(.horizontal, 11)
                 .frame(height: 28)
@@ -184,13 +186,13 @@ struct SidePanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(ui.sideContent == .updates ? "Updates" : (ui.sideContent == .snapping ? "Window Snapping" : "Settings")).font(.system(size: 19, weight: .semibold)).foregroundStyle(Brand.text).onBackdrop()
+                Text(ui.sideContent == .updates ? L("Updates") : (ui.sideContent == .snapping ? L("Window Snapping") : L("Settings"))).font(.system(size: 19, weight: .semibold)).foregroundStyle(Brand.text).onBackdrop()
                 Spacer()
                 Button { PanelController.shared.toggleSide(nil) } label: {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Brand.muted).onBackdrop().frame(width: 26, height: 26)
                 }
                 .buttonStyle(.plain)
-                .help("Close")
+                .help(L("Close"))
             }
             .padding(.horizontal, 2)
             if ui.sideContent == .updates { UpdatesPane() } else if ui.sideContent == .snapping { SnappingQuickPane() } else { SettingsPane() }
@@ -224,11 +226,11 @@ struct SettingsPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(text: "Display")
+            SectionLabel(text: L("Display"))
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     if manager.displays.isEmpty {
-                        Text("No display detected").font(.system(size: 12.5)).foregroundStyle(Brand.cardMuted)
+                        Text(L("No display detected")).font(.system(size: 12.5)).foregroundStyle(Brand.cardMuted)
                     }
                     ForEach(manager.displays) { d in
                         let on = d.key == manager.selected?.key
@@ -238,7 +240,7 @@ struct SettingsPane: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(d.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText)
                                     if let m = d.current {
-                                        Text(verbatim: "\(m.res.width) × \(m.res.height) · \(m.refresh) Hz" + (d.hdrSupported ? (d.hdrOn ? " · HDR on" : " · HDR off") : ""))
+                                        Text(verbatim: "\(m.res.width) × \(m.res.height) · \(m.refresh) Hz" + (d.hdrSupported ? (d.hdrOn ? L(" · HDR on") : L(" · HDR off")) : ""))
                                             .font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(Brand.cardValue)
                                     }
                                 }
@@ -257,16 +259,19 @@ struct SettingsPane: View {
                 OptimalCard(display: d).arrive(1, .side)
             }
 
-            SectionLabel(text: "Colour palette").padding(.top, 2)
+            SectionLabel(text: L("Colour palette")).padding(.top, 2)
             PalettePicker().arrive(2, .side)
 
-            SectionLabel(text: "Keys and startup").padding(.top, 2)
+            SectionLabel(text: L("Language")).padding(.top, 2)
+            Card { LanguageMenuRow() }.arrive(3, .side)
+
+            SectionLabel(text: L("Keys and startup")).padding(.top, 2)
             KeysAndStartupCard().arrive(3, .side)
 
             Button { MainWindowController.shared.show() } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "macwindow")
-                    Text("Open OneDisplay for all settings")
+                    Text(L("Open OneDisplay for all settings"))
                 }
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Brand.icon).onBackdrop()
@@ -279,6 +284,45 @@ struct SettingsPane: View {
 }
 
 /// Row with a menu for choosing how far one key press moves a level.
+/// Language picker in the palette's look: "System" follows macOS, the rest are listed by their own names.
+struct LanguageMenuRow: View {
+    @ObservedObject private var store = LanguageStore.shared
+
+    private var current: String {
+        store.choice == LanguageStore.systemChoice ? L("System (%@)", Language.system.nativeName) : store.language.nativeName
+    }
+
+    var body: some View {
+        HStack {
+            Image(systemName: "globe").font(.system(size: 13)).foregroundStyle(Brand.cardIcon).frame(width: 20)
+            Text(L("Interface language")).font(.system(size: 12.5)).foregroundStyle(Brand.cardText)
+            Spacer()
+            Menu {
+                Button { store.choice = LanguageStore.systemChoice } label: {
+                    Label(L("System (%@)", Language.system.nativeName), systemImage: store.choice == LanguageStore.systemChoice ? "checkmark" : "")
+                }
+                Divider()
+                ForEach(Language.allCases) { language in
+                    Button { store.choice = language.rawValue } label: {
+                        Label(language.nativeName, systemImage: store.choice == language.rawValue ? "checkmark" : "")
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Text(current).font(.system(size: 12, weight: .medium))
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                }
+                .foregroundStyle(Brand.cardControlText)
+                .padding(.horizontal, 10)
+                .frame(height: 24)
+                .background(Brand.cardControl, in: Capsule())
+            }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+            .fixedSize()
+        }
+    }
+}
+
 struct StepMenuRow: View {
     let title: String
     @Binding var step: Int
@@ -293,7 +337,7 @@ struct StepMenuRow: View {
                 }
             } label: {
                 HStack(spacing: 5) {
-                    Text(step == 0 ? "16 steps" : "\(step)%").font(.system(size: 12, weight: .medium))
+                    Text(step == 0 ? L("16 steps") : "\(step)%").font(.system(size: 12, weight: .medium))
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
                 }
                 .foregroundStyle(Brand.cardControlText)
@@ -315,14 +359,14 @@ struct KeysAndStartupCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 9) {
-                CardToggle(title: "Volume keys control the monitor", isOn: $keys.volume)
-                StepMenuRow(title: "Volume key step", step: $keys.volumeStep)
-                CardToggle(title: "Brightness keys control the monitor", isOn: $keys.brightness)
-                StepMenuRow(title: "Brightness key step", step: $keys.brightnessStep)
-                Text("With these on, OneDisplay handles the keys and shows its own indicator. Keys need Accessibility access, requested only when you turn them on.")
+                CardToggle(title: L("Volume keys control the monitor"), isOn: $keys.volume)
+                StepMenuRow(title: L("Volume key step"), step: $keys.volumeStep)
+                CardToggle(title: L("Brightness keys control the monitor"), isOn: $keys.brightness)
+                StepMenuRow(title: L("Brightness key step"), step: $keys.brightnessStep)
+                Text(L("With these on, OneDisplay handles the keys and shows its own indicator. Keys need Accessibility access, requested only when you turn them on."))
                     .font(.system(size: 11)).foregroundStyle(Brand.cardMuted).fixedSize(horizontal: false, vertical: true)
                 if (keys.brightness || keys.volume) && !ui.trusted {
-                    Button("Open Accessibility settings") {
+                    Button(L("Open Accessibility settings")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     }
                     .buttonStyle(.plain)
@@ -330,8 +374,8 @@ struct KeysAndStartupCard: View {
                     .foregroundStyle(Brand.cardAction)
                 }
                 Divider().overlay(Brand.cardMuted.opacity(0.35))
-                CardToggle(title: "Restore levels after wake", isOn: $restoreOnWake)
-                CardToggle(title: "Launch at login", isOn: $ui.loginItem)
+                CardToggle(title: L("Restore levels after wake"), isOn: $restoreOnWake)
+                CardToggle(title: L("Launch at login"), isOn: $ui.loginItem)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .mediaKeysChanged)) { _ in ui.trusted = AXIsProcessTrusted() }
@@ -351,7 +395,7 @@ struct PalettePicker: View {
             }
             HStack(spacing: 5) {
                 Image(systemName: "sparkles").font(.system(size: 11, weight: .semibold))
-                Text("Premium").font(.system(size: 12, weight: .semibold))
+                Text(L("Premium")).font(.system(size: 12, weight: .semibold))
             }
             .foregroundStyle(Brand.status).onBackdrop()
             .padding(.horizontal, 2)
@@ -361,7 +405,7 @@ struct PalettePicker: View {
             }
             HStack(spacing: 5) {
                 Image(systemName: "globe").font(.system(size: 11, weight: .semibold))
-                Text("Countries").font(.system(size: 12, weight: .semibold))
+                Text(L("Countries")).font(.system(size: 12, weight: .semibold))
             }
             .foregroundStyle(Brand.status).onBackdrop()
             .padding(.horizontal, 2)
@@ -382,7 +426,7 @@ struct PalettePicker: View {
                             .overlay(Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1))
                     }
                 }
-                Text(theme.name).font(.system(size: 11.5, weight: on ? .semibold : .regular)).foregroundStyle(Brand.cardText).lineLimit(1).minimumScaleFactor(0.68)
+                Text(L(theme.name)).font(.system(size: 11.5, weight: on ? .semibold : .regular)).foregroundStyle(Brand.cardText).lineLimit(1).minimumScaleFactor(0.68)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 9)
@@ -392,7 +436,7 @@ struct PalettePicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(theme.name)
+        .help(L(theme.name))
     }
 }
 
@@ -407,7 +451,7 @@ struct OptimalCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: "wand.and.stars").font(.system(size: 14)).foregroundStyle(Brand.cardIcon).frame(width: 20)
-                    Text("Optimal setup").font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText)
+                    Text(L("Optimal setup")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText)
                     Spacer()
                 }
                 if shown {
@@ -421,17 +465,17 @@ struct OptimalCard: View {
                         }
                     }
                 } else {
-                    Text("Native resolution, highest refresh rate, HDR where supported.")
+                    Text(L("Native resolution, highest refresh rate, HDR where supported."))
                         .font(.system(size: 11.5)).foregroundStyle(Brand.cardMuted).fixedSize(horizontal: false, vertical: true)
                 }
                 HStack {
-                    Text(shown ? (plan.isOptimal ? "Already optimal" : "Changes suggested") : " ")
+                    Text(shown ? (plan.isOptimal ? L("Already optimal") : L("Changes suggested")) : " ")
                         .font(.system(size: 11.5, weight: .medium)).foregroundStyle(Brand.cardValue)
                     Spacer()
                     if shown && !plan.isOptimal {
-                        SmallButton(title: "Apply", primary: true) { display.applyOptimal() }
+                        SmallButton(title: L("Apply"), primary: true) { display.applyOptimal() }
                     } else {
-                        SmallButton(title: shown ? "Detect again" : "Detect") {
+                        SmallButton(title: shown ? L("Detect again") : L("Detect")) {
                             display.reloadModes()
                             display.hdrOn = HDR.enabled(display.id)
                             ui.optimalFor = display.key
@@ -480,23 +524,23 @@ struct UpdatesPane: View {
                         Image(systemName: "shippingbox").font(.system(size: 14)).foregroundStyle(Brand.cardIcon).frame(width: 20)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("OneDisplay").font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText)
-                            Text(verbatim: "Version \(appVersion)").font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(Brand.cardValue)
+                            Text(verbatim: L("Version %@", appVersion)).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(Brand.cardValue)
                         }
                         Spacer()
                     }
-                    Text(updater.status ?? "Updates are published as GitHub releases.")
+                    Text(updater.status ?? L("Updates are published as GitHub releases."))
                         .font(.system(size: 11.5)).foregroundStyle(Brand.cardMuted).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         Spacer()
                         if updater.available != nil {
-                            SmallButton(title: "View update", primary: true) { UpdateWindowController.shared.show() }
+                            SmallButton(title: L("View update"), primary: true) { UpdateWindowController.shared.show() }
                         }
-                        SmallButton(title: "Check now", primary: updater.available == nil) { updater.check(manual: true) }
+                        SmallButton(title: L("Check now"), primary: updater.available == nil) { updater.check(manual: true) }
                     }
                 }
             }
             Card {
-                CardToggle(title: "Check for updates automatically", isOn: $autoCheck)
+                CardToggle(title: L("Check for updates automatically"), isOn: $autoCheck)
                     .toggleStyle(.checkbox)
                     .font(.system(size: 12.5))
                     .foregroundStyle(Brand.cardText)
@@ -515,9 +559,9 @@ struct DisplaySection: View {
     private let inputs: [(String, UInt16)] = [("DisplayPort 1", 15), ("DisplayPort 2", 16), ("HDMI 1", 17), ("HDMI 2", 18), ("USB-C", 27)]
     private var statusText: String {
         switch display.control {
-        case .system: return display.isBuiltin ? "Built-in" : "System"
+        case .system: return display.isBuiltin ? L("Built-in") : L("System")
         case .ddc: return "DDC"
-        case .software: return "Software"
+        case .software: return L("Software")
         }
     }
 
@@ -533,9 +577,9 @@ struct DisplaySection: View {
 
             Card {
                 VStack(spacing: 12) {
-                    LevelRow(symbol: "sun.max.fill", title: "Brightness", value: Binding(get: { display.brightness }, set: { display.setBrightness($0) }))
+                    LevelRow(symbol: "sun.max.fill", title: L("Brightness"), value: Binding(get: { display.brightness }, set: { display.setBrightness($0) }))
                     if display.hasVolume {
-                        LevelRow(symbol: display.muted || display.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill", title: "Volume",
+                        LevelRow(symbol: display.muted || display.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill", title: L("Volume"),
                                  value: Binding(get: { display.volume }, set: { display.setVolume($0) }),
                                  trailing: AnyView(
                                     Button { display.setMuted(!display.muted) } label: {
@@ -544,7 +588,7 @@ struct DisplaySection: View {
                                             .foregroundStyle(display.muted ? Brand.cardValue : Brand.cardMuted)
                                     }
                                     .buttonStyle(.plain)
-                                    .help(display.muted ? "Unmute" : "Mute")))
+                                    .help(display.muted ? L("Unmute") : L("Mute"))))
                     }
                 }
             }
@@ -555,18 +599,18 @@ struct DisplaySection: View {
                     let fav = display.favorites
                     let pinned = display.resolutions(allRatios: true).filter { fav.contains($0.token) }
                     if !pinned.isEmpty {
-                        Section("Favorites") { ForEach(pinned, id: \.self) { resButton($0) } }
+                        Section(L("Favorites")) { ForEach(pinned, id: \.self) { resButton($0) } }
                     }
-                    Section(allRatios ? "All" : "Native aspect ratio") {
+                    Section(allRatios ? L("All") : L("Native aspect ratio")) {
                         ForEach(display.resolutions(allRatios: allRatios).filter { !fav.contains($0.token) }, id: \.self) { resButton($0) }
                     }
                     Divider()
-                    Toggle("Show all aspect ratios", isOn: $allRatios)
+                    Toggle(L("Show all aspect ratios"), isOn: $allRatios)
                     if let cur = display.current?.res {
-                        Button(fav.contains(cur.token) ? "Remove current from favorites" : "Add current to favorites") { display.toggleFavorite(cur) }
+                        Button(fav.contains(cur.token) ? L("Remove current from favorites") : L("Add current to favorites")) { display.toggleFavorite(cur) }
                     }
                 } label: {
-                    Tile(symbol: "rectangle.expand.vertical", title: "Resolution", value: display.current?.res.label ?? "?", action: "Change")
+                    Tile(symbol: "rectangle.expand.vertical", title: L("Resolution"), value: display.current?.res.label ?? "?", action: L("Change"))
                 }
                 .tileMenu()
                 .arrive(1, arriveGroup)
@@ -577,7 +621,7 @@ struct DisplaySection: View {
                             Button { apply(cur.res, r) } label: { Label("\(r) Hz", systemImage: r == cur.refresh ? "checkmark" : "") }
                         }
                     } label: {
-                        Tile(symbol: "speedometer", title: "Refresh Rate", value: "\(cur.refresh) Hz", action: "Change")
+                        Tile(symbol: "speedometer", title: L("Refresh Rate"), value: "\(cur.refresh) Hz", action: L("Change"))
                     }
                     .tileMenu()
                     .arrive(2, arriveGroup)
@@ -588,8 +632,8 @@ struct DisplaySection: View {
                 HStack(spacing: 8) {
                     if display.hdrSupported {
                         Button { display.setHDR(!display.hdrOn) } label: {
-                            Tile(symbol: "sparkles.tv", title: "HDR", value: display.hdrOn ? "On" : "Off",
-                                 action: display.hdrOn ? "Turn Off" : "Turn On", highlighted: display.hdrOn)
+                            Tile(symbol: "sparkles.tv", title: "HDR", value: display.hdrOn ? L("On") : L("Off"),
+                                 action: display.hdrOn ? L("Turn Off") : L("Turn On"), highlighted: display.hdrOn)
                         }
                         .buttonStyle(.plain)
                         .arrive(3, arriveGroup)
@@ -598,7 +642,7 @@ struct DisplaySection: View {
                         Menu {
                             ForEach(inputs, id: \.1) { item in Button(item.0) { display.setInput(item.1) } }
                         } label: {
-                            Tile(symbol: "cable.connector", title: "Input", value: "Video source", action: "Switch")
+                            Tile(symbol: "cable.connector", title: L("Input"), value: L("Video source"), action: L("Switch"))
                         }
                         .tileMenu()
                         .arrive(4, arriveGroup)
@@ -609,14 +653,14 @@ struct DisplaySection: View {
             Button {
                 if PanelController.shared.visible { PanelController.shared.toggleSide(.snapping) } else { MainWindowController.shared.show(section: .snapping) }
             } label: {
-                Tile(symbol: "rectangle.split.3x1", title: "Window Snapping",
-                     value: snap.enabled ? snap.effective(display: display.key, desktop: Desktops.current(for: display.id)?.uuid).name : "Off",
-                     action: "Open", highlighted: snap.enabled)
+                Tile(symbol: "rectangle.split.3x1", title: L("Window Snapping"),
+                     value: snap.enabled ? L(snap.effective(display: display.key, desktop: Desktops.current(for: display.id)?.uuid).name) : L("Off"),
+                     action: L("Open"), highlighted: snap.enabled)
             }
             .buttonStyle(.plain)
             .arrive(5, arriveGroup)
             if display.control == .software {
-                Text("This monitor does not respond to DDC, so brightness is dimmed in software.").font(.caption).foregroundStyle(Brand.muted).onBackdrop()
+                Text(L("This monitor does not respond to DDC, so brightness is dimmed in software.")).font(.caption).foregroundStyle(Brand.muted).onBackdrop()
             }
         }
     }
@@ -643,7 +687,7 @@ struct Tile: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: symbol).font(.system(size: 15)).foregroundStyle(highlighted ? Brand.state : Brand.cardIcon).frame(width: 20)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText)
+                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText).lineLimit(1).minimumScaleFactor(0.7)
                     Text(verbatim: value).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(highlighted ? Brand.state : Brand.cardValue)
                 }
                 Spacer(minLength: 0)

@@ -142,7 +142,7 @@ final class LayoutEditor: ObservableObject {
     @discardableResult
     func edit(_ layout: SnapLayout) -> Bool {
         guard let tree = SplitNode.from(zones: layout.zones) else {
-            status = "“\(layout.name)” cannot be opened for editing."
+            status = L("“%@” cannot be opened for editing.", layout.name)
             return false
         }
         root = tree
@@ -202,20 +202,20 @@ final class LayoutEditor: ObservableObject {
 
     func save() {
         let zones = self.zones
-        guard zones.count > 1 else { status = "Split the screen into at least two zones first."; return }
+        guard zones.count > 1 else { status = L("Split the screen into at least two zones first."); return }
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         if let id = editingID, let index = SnapStore.shared.customLayouts.firstIndex(where: { $0.id == id }) {
             // Same id, so displays and Desktops that use this layout keep using it.
             let title = trimmed.isEmpty ? SnapStore.shared.customLayouts[index].name : trimmed
             SnapStore.shared.customLayouts[index] = SnapLayout(id: id, name: title, zones: zones, custom: true)
-            status = "Updated “\(title)”."
+            status = L("Updated “%@”.", title)
             editingID = nil
             name = ""
             return
         }
         let title = trimmed.isEmpty ? "Custom \(SnapStore.shared.customLayouts.count + 1)" : trimmed
         SnapStore.shared.customLayouts.append(SnapLayout(id: "custom-\(UUID().uuidString.prefix(8))", name: title, zones: zones, custom: true))
-        status = "Saved as “\(title)”."
+        status = L("Saved as “%@”.", title)
         name = ""
     }
 }
@@ -237,15 +237,15 @@ struct LayoutCreator: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Text(editor.editingID == nil ? "Layout creator" : "Editing a saved layout").font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText).fixedSize()
+                    Text(editor.editingID == nil ? L("Layout creator") : L("Editing a saved layout")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText).fixedSize()
                     Spacer(minLength: 0)
                     Menu {
                         ForEach(LayoutTemplate.all) { template in
-                            Button(template.name) { editor.use(template) }
+                            Button(L(template.name)) { editor.use(template) }
                         }
                     } label: {
                         HStack(spacing: 5) {
-                            Text("Start from").font(.system(size: 12, weight: .medium))
+                            Text(L("Start from")).font(.system(size: 12, weight: .medium))
                             Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
                         }
                         .foregroundStyle(Brand.cardControlText)
@@ -257,29 +257,29 @@ struct LayoutCreator: View {
                     .fixedSize()
                 }
                 HStack(spacing: 12) {
-                    Text("Even grid").font(.system(size: 12)).foregroundStyle(Brand.cardMuted).fixedSize()
-                    StepperField(title: "Columns", value: $ui.newColumns, range: 1...6)
-                    StepperField(title: "Rows", value: $ui.newRows, range: 1...4)
+                    Text(L("Even grid")).font(.system(size: 12)).foregroundStyle(Brand.cardMuted).fixedSize()
+                    StepperField(title: L("Columns"), value: $ui.newColumns, range: 1...6)
+                    StepperField(title: L("Rows"), value: $ui.newRows, range: 1...4)
                     Spacer(minLength: 0)
-                    SmallButton(title: "Use grid") { editor.useGrid(columns: ui.newColumns, rows: ui.newRows) }
+                    SmallButton(title: L("Use grid")) { editor.useGrid(columns: ui.newColumns, rows: ui.newRows) }
                 }
 
                 canvas(height: height)
 
                 HStack(spacing: 8) {
-                    SmallButton(title: "Split left | right") { editor.split(sideBySide: true) }
-                    SmallButton(title: "Split top / bottom") { editor.split(sideBySide: false) }
+                    SmallButton(title: L("Split left | right")) { editor.split(sideBySide: true) }
+                    SmallButton(title: L("Split top / bottom")) { editor.split(sideBySide: false) }
                     if editor.selected != nil && editor.leaves.count > 1 {
-                        SmallButton(title: "Remove zone") { editor.removeSelected() }
+                        SmallButton(title: L("Remove zone")) { editor.removeSelected() }
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: "\(editor.leaves.count) zones").font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(Brand.cardValue)
+                    Text(verbatim: L("%d zones", editor.leaves.count)).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(Brand.cardValue)
                 }
-                Text("Click a zone to select it, split it, and drag the lines between zones to resize. Lines settle on common ratios such as a half, a third and a quarter.")
+                Text(L("Click a zone to select it, split it, and drag the lines between zones to resize. Lines settle on common ratios such as a half, a third and a quarter."))
                     .font(.system(size: 11)).foregroundStyle(Brand.cardMuted).fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
-                    TextField("Layout name", text: $editor.name)
+                    TextField(L("Layout name"), text: $editor.name)
                         .textFieldStyle(.plain)
                         .font(.system(size: 12.5))
                         .foregroundStyle(Brand.cardText)
@@ -287,9 +287,9 @@ struct LayoutCreator: View {
                         .frame(height: 28)
                         .background(Brand.track, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     if editor.editingID != nil {
-                        SmallButton(title: "Cancel") { editor.stopEditing() }
+                        SmallButton(title: L("Cancel")) { editor.stopEditing() }
                     }
-                    SmallButton(title: editor.editingID == nil ? "Save layout" : "Update layout", primary: true) { editor.save() }
+                    SmallButton(title: editor.editingID == nil ? L("Save layout") : L("Update layout"), primary: true) { editor.save() }
                 }
                 if let status = editor.status {
                     Text(status).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Brand.cardValue)
@@ -328,7 +328,7 @@ struct LayoutCreator: View {
                         let value = d.sideBySide ? (g.location.x - d.area.minX * w) / (d.area.width * w) : (g.location.y - d.area.minY * h) / (d.area.height * h)
                         editor.setRatio(Double(value), at: d.path)
                     })
-                    .help("Drag to resize")
+                    .help(L("Drag to resize"))
             }
         }
         .frame(width: w, height: h, alignment: .topLeading)

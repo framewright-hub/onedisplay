@@ -349,7 +349,10 @@ final class ThemeStore: ObservableObject {
     var standardChoices: [Theme] { Theme.standard + (customTheme.map { [$0] } ?? []) }
 
     /// Value views key on, so they rebuild when the palette or the Custom colours change.
-    var token: String { "\(id)-\(revision)" }
+    var token: String { "\(id)-\(revision)-\(LanguageStore.shared.language.rawValue)" }
+
+    /// Makes every view that keys on `token` rebuild, after the interface language changed.
+    func languageDidChange() { revision += 1 }
 
     /// Saves the Custom palette, replacing any earlier one, and switches to it.
     func saveCustom(background: UInt32, card: UInt32, accent: UInt32) {

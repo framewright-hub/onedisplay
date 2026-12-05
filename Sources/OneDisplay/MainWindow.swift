@@ -7,12 +7,12 @@ enum MainSection: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .displays: return "Displays"
-        case .optimal: return "Optimal Setup"
-        case .snapping: return "Window Snapping"
-        case .appearance: return "Appearance"
-        case .keys: return "Keys and Startup"
-        case .updates: return "Updates"
+        case .displays: return L("Displays")
+        case .optimal: return L("Optimal Setup")
+        case .snapping: return L("Window Snapping")
+        case .appearance: return L("Appearance")
+        case .keys: return L("Keys and Startup")
+        case .updates: return L("Updates")
         }
     }
     var symbol: String {
@@ -46,7 +46,7 @@ final class KeySettings: ObservableObject {
         didSet { UserDefaults.standard.set(brightnessStep, forKey: "brightnessKeyStep") }
     }
     static let volumeSteps = [1, 2, 5, 0]
-    static func label(forStep step: Int) -> String { step == 0 ? "16 steps, like macOS" : "\(step)%" }
+    static func label(forStep step: Int) -> String { step == 0 ? L("16 steps, like macOS") : "\(step)%" }
 
     private init() {
         volume = UserDefaults.standard.bool(forKey: "keysVolume")
@@ -147,8 +147,8 @@ struct MainWindowView: View {
                 SidebarItem(title: section.title, symbol: section.symbol, selected: ui.mainSection == section, collapsed: collapsed) { ui.mainSection = section }
             }
             Spacer()
-            SidebarItem(title: collapsed ? "Show labels" : "Icons only", symbol: "sidebar.left", selected: false, collapsed: collapsed) { ui.toggleSidebar() }
-            SidebarItem(title: "Settings", symbol: "gearshape", selected: false, collapsed: collapsed) { SettingsWindowController.shared.show() }
+            SidebarItem(title: collapsed ? L("Show labels") : L("Icons only"), symbol: "sidebar.left", selected: false, collapsed: collapsed) { ui.toggleSidebar() }
+            SidebarItem(title: L("Settings"), symbol: "gearshape", selected: false, collapsed: collapsed) { SettingsWindowController.shared.show() }
             if !collapsed {
                 Text(verbatim: "OneDisplay \(appVersion) · by Framewright")
                     .font(.system(size: 10)).foregroundStyle(Brand.muted.opacity(0.8)).onBackdrop().lineLimit(1).fixedSize()
@@ -173,13 +173,13 @@ struct MainWindowView: View {
                 switch ui.mainSection {
                 case .displays:
                     if manager.displays.isEmpty {
-                        Card { Text("No active displays").foregroundStyle(Brand.cardMuted) }.frame(width: 344)
+                        Card { Text(L("No active displays")).foregroundStyle(Brand.cardMuted) }.frame(width: 344)
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 344, maximum: 344), spacing: 20, alignment: .top)], alignment: .leading, spacing: 20) {
                         ForEach(manager.displays) { d in DisplaySection(display: d, arriveGroup: .main).frame(width: 344) }
                     }
                 case .optimal:
-                    Text("Checks each display for its native resolution, the highest refresh rate in the native timing and HDR, and applies the difference on request.")
+                    Text(L("Checks each display for its native resolution, the highest refresh rate in the native timing and HDR, and applies the difference on request."))
                         .font(.system(size: 12.5)).foregroundStyle(Brand.muted).onBackdrop().frame(maxWidth: 520, alignment: .leading)
                     ForEach(manager.displays) { d in
                         VStack(alignment: .leading, spacing: 6) {
@@ -192,9 +192,11 @@ struct MainWindowView: View {
                 case .snapping:
                     SnappingSection()
                 case .appearance:
-                    SectionLabel(text: "Colour palette")
+                    SectionLabel(text: L("Language"))
+                    Card { LanguageMenuRow() }.frame(width: 460).arrive(0, .main)
+                    SectionLabel(text: L("Colour palette")).padding(.top, 4)
                     PalettePicker().frame(width: 460).arrive(0, .main)
-                    SectionLabel(text: "Your own palette").padding(.top, 4)
+                    SectionLabel(text: L("Your own palette")).padding(.top, 4)
                     CustomPaletteCard().frame(width: 460).arrive(1, .main)
                 case .keys:
                     KeysAndStartupCard().frame(width: 460).arrive(0, .main)
@@ -335,10 +337,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             let controller = PrefsTabController()
             controller.tabStyle = .toolbar
             let pages: [(String, String, CGFloat, AnyView)] = [
-                ("General", "gearshape", 150, AnyView(GeneralPrefs())),
-                ("Keys", "keyboard", 346, AnyView(KeysPrefs())),
-                ("Appearance", "paintpalette", 160, AnyView(AppearancePrefs())),
-                ("Updates", "arrow.triangle.2.circlepath", 190, AnyView(UpdatesPrefs())),
+                (L("General"), "gearshape", 256, AnyView(GeneralPrefs())),
+                (L("Keys"), "keyboard", 384, AnyView(KeysPrefs())),
+                (L("Appearance"), "paintpalette", 160, AnyView(AppearancePrefs())),
+                (L("Updates"), "arrow.triangle.2.circlepath", 190, AnyView(UpdatesPrefs())),
             ]
             for (title, symbol, height, view) in pages {
                 let size = NSSize(width: 560, height: height)
@@ -367,6 +369,18 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     var windowNumber: Int? { window?.windowNumber }
 
+    /// The tab titles are fixed when the window is built, so after a language change it is built again.
+    func rebuildForLanguage() {
+        guard let old = window else { return }
+        let wasVisible = old.isVisible
+        let tab = tabs?.selectedTabViewItemIndex
+        window = nil
+        tabs = nil
+        old.delegate = nil
+        old.close()
+        if wasVisible { show(tab: tab) }
+    }
+
     func windowWillClose(_ notification: Notification) { AppActivation.refresh() }
 }
 
@@ -390,12 +404,20 @@ final class PrefsTabController: NSTabViewController {
 
 struct GeneralPrefs: View {
     @ObservedObject private var ui = PanelState.shared
+    @ObservedObject private var languages = LanguageStore.shared
     @AppStorage("restoreOnWake") var restoreOnWake = true
     var body: some View {
         Form {
-            Section("Startup") {
-                Toggle("Launch at login", isOn: $ui.loginItem)
-                Toggle("Restore brightness and volume after wake", isOn: $restoreOnWake)
+            Section(L("Language")) {
+                Picker(L("Interface language"), selection: $languages.choice) {
+                    Text(L("System (%@)", Language.system.nativeName)).tag(LanguageStore.systemChoice)
+                    Divider()
+                    ForEach(Language.allCases) { Text($0.nativeName).tag($0.rawValue) }
+                }
+            }
+            Section(L("Startup")) {
+                Toggle(L("Launch at login"), isOn: $ui.loginItem)
+                Toggle(L("Restore brightness and volume after wake"), isOn: $restoreOnWake)
             }
         }
         .formStyle(.grouped)
@@ -408,24 +430,24 @@ struct KeysPrefs: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Volume keys control the monitor", isOn: $keys.volume)
-                Picker("Volume key step", selection: $keys.volumeStep) {
+                Toggle(L("Volume keys control the monitor"), isOn: $keys.volume)
+                Picker(L("Volume key step"), selection: $keys.volumeStep) {
                     ForEach(KeySettings.volumeSteps, id: \.self) { Text(KeySettings.label(forStep: $0)).tag($0) }
                 }
-                Toggle("Brightness keys control the monitor", isOn: $keys.brightness)
-                Picker("Brightness key step", selection: $keys.brightnessStep) {
+                Toggle(L("Brightness keys control the monitor"), isOn: $keys.brightness)
+                Picker(L("Brightness key step"), selection: $keys.brightnessStep) {
                     ForEach(KeySettings.volumeSteps, id: \.self) { Text(KeySettings.label(forStep: $0)).tag($0) }
                 }
             } header: {
-                Text("Media keys")
+                Text(L("Media keys"))
             } footer: {
-                Text("With these on, OneDisplay handles the keys and shows its own level indicator in the centre of the screen. Taking over keys needs the Accessibility permission, which macOS presents as full control of this Mac. It is requested only when you turn an option on.")
+                Text(L("With these on, OneDisplay handles the keys and shows its own level indicator in the centre of the screen. Taking over keys needs the Accessibility permission, which macOS presents as full control of this Mac. It is requested only when you turn an option on."))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if (keys.volume || keys.brightness) && !ui.trusted {
                 Section {
-                    Button("Open Accessibility Settings…") {
+                    Button(L("Open Accessibility Settings…")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     }
                 }
@@ -440,13 +462,13 @@ struct AppearancePrefs: View {
     var body: some View {
         Form {
             Section {
-                Picker("Colour palette", selection: $themes.id) {
-                    Section("Standard") { ForEach(themes.standardChoices) { Text($0.name).tag($0.id) } }
-                    Section("Premium") { ForEach(Theme.premiumSet) { Text($0.name).tag($0.id) } }
-                    Section("Countries") { ForEach(Theme.countries) { Text($0.name).tag($0.id) } }
+                Picker(L("Colour palette"), selection: $themes.id) {
+                    Section(L("Standard")) { ForEach(themes.standardChoices) { Text(L($0.name)).tag($0.id) } }
+                    Section(L("Premium")) { ForEach(Theme.premiumSet) { Text(L($0.name)).tag($0.id) } }
+                    Section(L("Countries")) { ForEach(Theme.countries) { Text(L($0.name)).tag($0.id) } }
                 }
             } footer: {
-                Text("The palette colours the panel and the main window. This settings window follows the system appearance.")
+                Text(L("The palette colours the panel and the main window. This settings window follows the system appearance."))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -461,13 +483,13 @@ struct UpdatesPrefs: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Version", value: appVersion)
-                Toggle("Check for updates automatically", isOn: $autoCheck)
+                LabeledContent(L("Version"), value: appVersion)
+                Toggle(L("Check for updates automatically"), isOn: $autoCheck)
                 HStack {
-                    Text(updater.status ?? "Updates are published as GitHub releases.").foregroundStyle(.secondary)
+                    Text(updater.status ?? L("Updates are published as GitHub releases.")).foregroundStyle(.secondary)
                     Spacer()
-                    if updater.available != nil { Button("View Update") { UpdateWindowController.shared.show() } }
-                    Button("Check Now") { updater.check(manual: true) }
+                    if updater.available != nil { Button(L("View Update")) { UpdateWindowController.shared.show() } }
+                    Button(L("Check Now")) { updater.check(manual: true) }
                 }
             }
         }

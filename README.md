@@ -34,6 +34,7 @@ brightness and volume of external monitors, resolution, refresh rate, HDR, input
 | **Media keys** | Volume and brightness keys control the monitor, in a step you choose: 1, 2 or 5 percent, or the classic 16 steps. The level indicator appears in the centre of the screen in your palette. |
 | **Window snapping** | Hold Shift while dragging a window to drop it into a zone, or move the front window with Control + Option + arrow keys. Seven layouts plus your own from the layout creator, saved per display and per Desktop. |
 | **Themes** | Six colour palettes, six premium palettes with illustrated backgrounds, six country themes and one palette of your own with a built in colour picker (HEX, RGB, CMYK). |
+| **Languages** | English, Polish, German, Dutch, Japanese and Finnish. Follows macOS, or pick one in Settings. |
 | **Command line** | `onedisplay` for scripts and shortcuts. |
 
 No virtual screens, no streaming, no account, no licence key.
@@ -150,6 +151,7 @@ See the [roadmap](docs/ROADMAP.md) for what is planned.
 | `Theme.swift`, `ThemeEditor.swift` | Palettes, country themes, the custom palette editor |
 | `App.swift`, `Panel.swift`, `MainWindow.swift` | Menu bar item, panel, main window, settings |
 | `Updater.swift` | Update check, the update window and the verified install |
+| `Localization.swift`, `Strings.swift` | Interface languages and their translations |
 | `CLI.swift` | Command line mode |
 
 View state lives in observable objects rather than `@State`, because the compiler shipped with Command Line Tools lacks the SwiftUI macro plugin.

@@ -38,6 +38,24 @@ The app can capture its own windows, which helps to show a visual change in a pu
 ONEDISPLAY_SNAPSHOT=/tmp/panel.png ONEDISPLAY_THEME=ocean-blue build/OneDisplay.app/Contents/MacOS/OneDisplay window
 ```
 
+## Translations
+
+Interface texts go through `L("English text")`. The translations live in `Sources/OneDisplay/Strings.swift`, one row per text
+with Polish, German, Dutch, Japanese and Finnish in that order. After adding or changing a text, run the check; it fails when
+a text has no complete row or a placeholder is missing:
+
+```bash
+python3 scripts/check-l10n.py
+```
+
+To see a language without changing your settings:
+
+```bash
+ONEDISPLAY_LANG=de ONEDISPLAY_SNAPSHOT=/tmp/panel.png build/OneDisplay.app/Contents/MacOS/OneDisplay window
+```
+
+Corrections from native speakers are very welcome.
+
 ## Code notes
 
 - Swift 5 mode, SwiftPM, no Xcode project.

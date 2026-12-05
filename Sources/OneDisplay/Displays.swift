@@ -205,11 +205,11 @@ final class Display: ObservableObject, Identifiable {
             let rateOK = resOK && current?.refresh == top
             let timingOK = rateOK && (current?.id == best.id || current?.isDefault == best.isDefault)
             if !timingOK { target = best }
-            items.append(.init(id: "Resolution", value: res.label, ok: resOK))
-            items.append(.init(id: "Refresh rate", value: "\(top) Hz", ok: rateOK))
-            if rateOK && !timingOK { items.append(.init(id: "Timing", value: "Native variant", ok: false)) }
+            items.append(.init(id: L("Resolution"), value: res.label, ok: resOK))
+            items.append(.init(id: L("Refresh rate"), value: "\(top) Hz", ok: rateOK))
+            if rateOK && !timingOK { items.append(.init(id: L("Timing"), value: L("Native variant"), ok: false)) }
         }
-        if hdrSupported { items.append(.init(id: "HDR", value: "On", ok: hdrOn)) }
+        if hdrSupported { items.append(.init(id: "HDR", value: L("On"), ok: hdrOn)) }
         return OptimalPlan(mode: target, enableHDR: hdrSupported && !hdrOn, items: items)
     }
 
@@ -314,7 +314,7 @@ final class DisplayManager: ObservableObject {
                     ddc = services.removeFirst()
                 }
             }
-            list.append(Display(id: id, name: names[id] ?? (CGDisplayIsBuiltin(id) != 0 ? "Built-in Display" : "Display"), ddc: ddc))
+            list.append(Display(id: id, name: names[id] ?? (CGDisplayIsBuiltin(id) != 0 ? L("Built-in Display") : L("Display")), ddc: ddc))
         }
         displays = list.sorted { !$0.isBuiltin && $1.isBuiltin }
         if readHardware {

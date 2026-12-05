@@ -65,8 +65,8 @@ final class ThemeEditor: ObservableObject {
     enum Slot: Int, CaseIterable, Identifiable {
         case background, card, accent
         var id: Int { rawValue }
-        var title: String { ["Background", "Cards", "Accent"][rawValue] }
-        var note: String { ["Dominant colour of the panels", "Tiles, cards and buttons", "Sliders, values, active items"][rawValue] }
+        var title: String { [L("Background"), L("Cards"), L("Accent")][rawValue] }
+        var note: String { [L("Dominant colour of the panels"), L("Tiles, cards and buttons"), L("Sliders, values, active items")][rawValue] }
     }
 
     @Published var hsb: [[Double]]
@@ -182,7 +182,7 @@ final class ThemeEditor: ObservableObject {
     func save() {
         ThemeStore.shared.saveCustom(background: hex(.background), card: hex(.card), accent: hex(.accent))
         drafts = [:]
-        status = "Saved and applied as Custom."
+        status = L("Saved and applied as Custom.")
     }
 }
 
@@ -233,10 +233,10 @@ struct CustomPaletteCard: View {
 
                 Divider().overlay(Brand.cardMuted.opacity(0.35))
                 HStack(spacing: 10) {
-                    Text(editor.status ?? (themes.customColors == nil ? "Saved as one palette called Custom." : "Saving replaces your current Custom palette."))
+                    Text(editor.status ?? (themes.customColors == nil ? L("Saved as one palette called Custom.") : L("Saving replaces your current Custom palette.")))
                         .font(.system(size: 11.5)).foregroundStyle(Brand.cardMuted).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    SmallButton(title: "Save as Custom", primary: true) { editor.save() }
+                    SmallButton(title: L("Save as Custom"), primary: true) { editor.save() }
                 }
             }
         }
@@ -256,7 +256,7 @@ struct CustomPaletteCard: View {
                 .padding(.horizontal, 8)
                 .frame(width: width, height: 26)
                 .background(Brand.track, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .help(key == "hex" ? "Six hex digits" : (["r", "g", "b"].contains(key) ? "\(key.uppercased()): 0 to 255" : "\(key.uppercased()): 0 to 100"))
+                .help(key == "hex" ? L("Six hex digits") : (["r", "g", "b"].contains(key) ? L("%@: 0 to 255", key.uppercased()) : L("%@: 0 to 100", key.uppercased())))
             }
             Spacer(minLength: 0)
         }
@@ -286,7 +286,7 @@ struct ColorField: View {
         .gesture(DragGesture(minimumDistance: 0).onChanged { g in
             editor.setHSB(s: Double(g.location.x / size.width), b: 1 - Double(g.location.y / size.height))
         })
-        .help("Drag to choose saturation and brightness")
+        .help(L("Drag to choose saturation and brightness"))
     }
 }
 
@@ -308,7 +308,7 @@ struct HueBar: View {
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0).onChanged { g in editor.setHSB(h: Double(g.location.x / size.width)) })
-        .help("Drag to choose the hue")
+        .help(L("Drag to choose the hue"))
     }
 }
 
@@ -325,7 +325,7 @@ struct ThemePreview: View {
             }
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text("Brightness").font(.system(size: 9, weight: .semibold)).foregroundStyle(theme.cardText)
+                    Text(L("Brightness")).font(.system(size: 9, weight: .semibold)).foregroundStyle(theme.cardText)
                     Spacer()
                     Text(verbatim: "70%").font(.system(size: 8.5, weight: .medium)).foregroundStyle(theme.cardValue)
                 }
@@ -340,10 +340,10 @@ struct ThemePreview: View {
             .background(theme.card, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(theme.cardEdgeTop, lineWidth: 0.8))
             HStack(spacing: 6) {
-                ForEach(["Resolution", "HDR"], id: \.self) { title in
+                ForEach([L("Resolution"), "HDR"], id: \.self) { title in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(.system(size: 8.5, weight: .semibold)).foregroundStyle(theme.cardText)
-                        Text(verbatim: title == "HDR" ? "On" : "3440 × 1440").font(.system(size: 7.5, weight: .medium)).foregroundStyle(theme.cardValue)
+                        Text(verbatim: title == "HDR" ? L("On") : "3440 × 1440").font(.system(size: 7.5, weight: .medium)).foregroundStyle(theme.cardValue)
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -352,9 +352,9 @@ struct ThemePreview: View {
                 }
             }
             HStack(spacing: 5) {
-                Text("Settings").font(.system(size: 8, weight: .semibold)).foregroundStyle(theme.onAccent)
+                Text(L("Settings")).font(.system(size: 8, weight: .semibold)).foregroundStyle(theme.onAccent)
                     .padding(.horizontal, 7).frame(height: 15).background(theme.accent, in: Capsule())
-                Text("Updates").font(.system(size: 8, weight: .semibold)).foregroundStyle(theme.controlText)
+                Text(L("Updates")).font(.system(size: 8, weight: .semibold)).foregroundStyle(theme.controlText)
                     .padding(.horizontal, 7).frame(height: 15).background(theme.control, in: Capsule())
                 Spacer()
             }

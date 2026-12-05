@@ -4,7 +4,7 @@ import SwiftUI
 /// What the level indicator is showing.
 enum HUDKind {
     case volume, brightness
-    var title: String { self == .volume ? "Volume" : "Brightness" }
+    var title: String { self == .volume ? L("Volume") : L("Brightness") }
 }
 
 final class HUDModel: ObservableObject {

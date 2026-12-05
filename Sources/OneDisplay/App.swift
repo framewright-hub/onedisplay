@@ -17,6 +17,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         NSApp.mainMenu = makeMainMenu()
+        // A new interface language: rebuild the views, the menu bar and the settings window.
+        NotificationCenter.default.addObserver(forName: .languageChanged, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            ThemeStore.shared.languageDidChange()
+            NSApp.mainMenu = self.makeMainMenu()
+            // Deferred, so the picker that triggered the change is not torn down in the middle of its own action.
+            Timer.scheduledTimer(withTimeInterval: 0.05, repeats: false) { _ in SettingsWindowController.shared.rebuildForLanguage() }
+        }
+        // ONEDISPLAY_LANG_SWITCH=<code> changes the language shortly after launch without saving it, to check live switching.
+        if let code = ProcessInfo.processInfo.environment["ONEDISPLAY_LANG_SWITCH"] {
+            Timer.scheduledTimer(withTimeInterval: 1.4, repeats: false) { _ in LanguageStore.shared.preview(code) }
+        }
         // Quiet check for a newer release, a few seconds after launch and at most once a day.
         if ProcessInfo.processInfo.environment["ONEDISPLAY_SNAPSHOT"] == nil {
             Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { _ in Updater.shared.checkAutomaticallyIfDue() }
@@ -59,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let path = env["ONEDISPLAY_SNAPSHOT"], env["ONEDISPLAY_SNAPSHOT_UPDATE"] != nil {
             Updater.fetchLatest { found, _ in
                 Updater.shared.release = found
-                if env["ONEDISPLAY_SNAPSHOT_UPDATE"] == "failed" { Updater.shared.stage = .failed("The download does not match its checksum.") }
+                if env["ONEDISPLAY_SNAPSHOT_UPDATE"] == "failed" { Updater.shared.stage = .failed(L("The download does not match its checksum.")) }
                 UpdateWindowController.shared.show()
                 RunLoop.current.run(until: Date().addingTimeInterval(1.5))
                 typealias Fn = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
@@ -122,6 +134,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     number = SettingsWindowController.shared.windowNumber
                 }
                 RunLoop.current.run(until: Date().addingTimeInterval(2.8))
+                // The settings window is rebuilt when the language changes, so its number is read again here.
+                if env["ONEDISPLAY_SNAPSHOT_MAIN"] == nil { number = SettingsWindowController.shared.windowNumber }
                 typealias Fn = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
                 if let number, let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
                    let img = unsafeBitCast(sym, to: Fn.self)(.null, 1 << 3, UInt32(number), 1 << 0)?.takeRetainedValue() {
@@ -168,20 +182,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let app = NSMenu()
-        app.addItem(withTitle: "About OneDisplay", action: #selector(showAbout), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("About OneDisplay"), action: #selector(showAbout), keyEquivalent: "").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        app.addItem(withTitle: L("Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide OneDisplay", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: "Quit OneDisplay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: L("Hide OneDisplay"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: L("Quit OneDisplay"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = app
         main.addItem(appItem)
         let windowItem = NSMenuItem()
-        let window = NSMenu(title: "Window")
+        let window = NSMenu(title: L("Window"))
         window.addItem(withTitle: "OneDisplay", action: #selector(openMainWindow), keyEquivalent: "0").target = self
         window.addItem(.separator())
-        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        window.addItem(withTitle: L("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        window.addItem(withTitle: L("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         windowItem.submenu = window
         main.addItem(windowItem)
         NSApp.windowsMenu = window

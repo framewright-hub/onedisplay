@@ -55,8 +55,8 @@ final class Updater: ObservableObject {
             var found: ReleaseInfo?, message: String?
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             if let error { message = error.localizedDescription }
-            else if code == 404 { message = "No releases published yet." }
-            else if code != 200 { message = "GitHub answered with status \(code)." }
+            else if code == 404 { message = L("No releases published yet.") }
+            else if code != 200 { message = L("GitHub answered with status %d.", code) }
             else if let data, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let tag = json["tag_name"] as? String {
                 let assets = (json["assets"] as? [[String: Any]]) ?? []
                 func asset(_ suffix: String) -> URL? {
@@ -66,7 +66,7 @@ final class Updater: ObservableObject {
                 found = ReleaseInfo(version: tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV ")),
                                     notes: (json["body"] as? String) ?? "", zipURL: asset(".zip"), checksumURL: asset(".zip.sha256"))
             }
-            else { message = "The answer from GitHub could not be read." }
+            else { message = L("The answer from GitHub could not be read.") }
             DispatchQueue.main.async { completion(found, message) }
         }.resume()
     }
@@ -76,7 +76,7 @@ final class Updater: ObservableObject {
     func check(manual: Bool) {
         guard !checking else { return }
         checking = true
-        if manual { status = "Checking…" }
+        if manual { status = L("Checking…") }
         Updater.fetchLatest { [weak self] found, error in
             guard let self else { return }
             self.checking = false
@@ -85,14 +85,14 @@ final class Updater: ObservableObject {
                 if Updater.isNewer(found.version, than: appVersion) {
                     self.release = found
                     self.available = found.version
-                    self.status = "Version \(found.version) is available."
+                    self.status = L("Version %@ is available.", found.version)
                     UpdateWindowController.shared.show()
                 } else {
                     self.available = nil
-                    self.status = "OneDisplay \(appVersion) is the latest version."
+                    self.status = L("OneDisplay %@ is the latest version.", appVersion)
                 }
             } else if manual {
-                self.status = "Could not check for updates. \(error ?? "")"
+                self.status = L("Could not check for updates.") + " " + (error ?? "")
             }
         }
     }
@@ -127,36 +127,36 @@ final class Updater: ObservableObject {
     static func install(_ release: ReleaseInfo, relaunch: Bool, progress: (Stage) -> Void) -> String? {
         let fm = FileManager.default
         let target = Bundle.main.bundleURL
-        guard target.pathExtension == "app" else { return "OneDisplay is not running from an app bundle." }
-        if target.path.contains("/AppTranslocation/") { return "Move OneDisplay to the Applications folder first, then update." }
+        guard target.pathExtension == "app" else { return L("OneDisplay is not running from an app bundle.") }
+        if target.path.contains("/AppTranslocation/") { return L("Move OneDisplay to the Applications folder first, then update.") }
         guard fm.isWritableFile(atPath: target.deletingLastPathComponent().path) else {
-            return "The folder that holds OneDisplay cannot be changed by this account. Download the update from the release page."
+            return L("The folder that holds OneDisplay cannot be changed by this account. Download the update from the release page.")
         }
-        guard let zipURL = release.zipURL, let checksumURL = release.checksumURL else { return "This release has no download for the app." }
+        guard let zipURL = release.zipURL, let checksumURL = release.checksumURL else { return L("This release has no download for the app.") }
         // A folder on the same volume as the app, so the swap is a rename.
         guard let work = try? fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: target, create: true) else {
-            return "Could not create a temporary folder."
+            return L("Could not create a temporary folder.")
         }
         var keepWork = false
         defer { if !keepWork { try? fm.removeItem(at: work) } }
 
         progress(.downloading)
         guard let zipData = fetch(zipURL), let sumData = fetch(checksumURL), let sumText = String(data: sumData, encoding: .utf8) else {
-            return "The download failed. Check the connection and try again."
+            return L("The download failed. Check the connection and try again.")
         }
         progress(.verifying)
         let expected = sumText.split(whereSeparator: { $0 == " " || $0 == "\n" }).first.map(String.init)?.lowercased() ?? ""
         let actual = SHA256.hash(data: zipData).map { String(format: "%02x", $0) }.joined()
-        guard expected.count == 64, expected == actual else { return "The download does not match its checksum." }
+        guard expected.count == 64, expected == actual else { return L("The download does not match its checksum.") }
         let zip = work.appendingPathComponent("update.zip")
         guard (try? zipData.write(to: zip)) != nil, run("/usr/bin/ditto", ["-x", "-k", zip.path, work.path]) == 0 else {
-            return "The download could not be unpacked."
+            return L("The download could not be unpacked.")
         }
         let fresh = work.appendingPathComponent("OneDisplay.app")
         guard let info = NSDictionary(contentsOf: fresh.appendingPathComponent("Contents/Info.plist")),
               info["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier,
               let version = info["CFBundleShortVersionString"] as? String, isNewer(version, than: appVersion) else {
-            return "The download is not a newer OneDisplay."
+            return L("The download is not a newer OneDisplay.")
         }
         if let reason = signatureProblem(of: fresh) { return reason }
 
@@ -173,7 +173,7 @@ final class Updater: ObservableObject {
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")
         helper.arguments = ["-c", script, "sh", String(ProcessInfo.processInfo.processIdentifier), target.path, fresh.path, work.path, relaunch ? "1" : "0"]
-        guard (try? helper.run()) != nil else { return "The installer could not be started." }
+        guard (try? helper.run()) != nil else { return L("The installer could not be started.") }
         keepWork = true
         return nil
     }
@@ -210,12 +210,11 @@ final class Updater: ObservableObject {
               SecCodeCopyStaticCode(me, [], &meStatic) == errSecSuccess, let meStatic,
               SecCodeCopyDesignatedRequirement(meStatic, [], &requirement) == errSecSuccess, let requirement,
               SecStaticCodeCreateWithPath(bundle as CFURL, [], &candidate) == errSecSuccess, let candidate else {
-            return "The signature of the download could not be read."
+            return L("The signature of the download could not be read.")
         }
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate)
         guard SecStaticCodeCheckValidity(candidate, flags, requirement) == errSecSuccess else {
-            return "The download is not signed by the same developer as this copy of OneDisplay. Nothing was changed. "
-                + "If you built this copy yourself, update from the source or download the release by hand."
+            return L("The download is not signed by the same developer as this copy of OneDisplay. Nothing was changed. If you built this copy yourself, update from the source or download the release by hand.")
         }
         return nil
     }
@@ -234,7 +233,7 @@ final class UpdateWindowController: NSObject, NSWindowDelegate {
             w.styleMask = [.titled, .closable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
-            w.title = "Software Update"
+            w.title = L("Software Update")
             w.isMovableByWindowBackground = true
             w.isReleasedWhenClosed = false
             w.setContentSize(NSSize(width: 520, height: 470))
@@ -297,9 +296,9 @@ struct UpdateView: View {
     private var stageText: String? {
         switch updater.stage {
         case .idle: return nil
-        case .downloading: return "Downloading the update…"
-        case .verifying: return "Checking the download…"
-        case .installing: return "Installing. OneDisplay will restart in a moment."
+        case .downloading: return L("Downloading the update…")
+        case .verifying: return L("Checking the download…")
+        case .installing: return L("Installing. OneDisplay will restart in a moment.")
         case .failed(let reason): return reason
         }
     }
@@ -310,14 +309,14 @@ struct UpdateView: View {
             HStack(spacing: 12) {
                 OneDisplayMark(width: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "OneDisplay \(updater.release?.version ?? "") is available")
+                    Text(verbatim: L("OneDisplay %@ is available", updater.release?.version ?? ""))
                         .font(.system(size: 18, weight: .bold)).foregroundStyle(Brand.text).onBackdrop()
-                    Text(verbatim: "You have version \(appVersion).")
+                    Text(verbatim: L("You have version %@.", appVersion))
                         .font(.system(size: 12.5)).foregroundStyle(Brand.muted).onBackdrop()
                 }
                 Spacer()
             }
-            SectionLabel(text: "What's new")
+            SectionLabel(text: L("What's new"))
             Card {
                 ScrollView { ReleaseNotes(text: updater.release?.notes ?? "").padding(.trailing, 4) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -330,14 +329,14 @@ struct UpdateView: View {
                     Text(stageText).font(.system(size: 12)).foregroundStyle(Brand.text).onBackdrop().fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("OneDisplay downloads the update, checks its checksum and signature, then restarts. Your settings are kept.")
+                Text(L("OneDisplay downloads the update, checks its checksum and signature, then restarts. Your settings are kept."))
                     .font(.system(size: 11.5)).foregroundStyle(Brand.muted).onBackdrop().fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
-                SmallButton(title: "Release page") { updater.openReleasePage() }
+                SmallButton(title: L("Release page")) { updater.openReleasePage() }
                 Spacer()
-                SmallButton(title: "Later") { UpdateWindowController.shared.close() }
-                SmallButton(title: failed ? "Try again" : "Install and Relaunch", primary: true) { updater.installAndRelaunch() }
+                SmallButton(title: L("Later")) { UpdateWindowController.shared.close() }
+                SmallButton(title: failed ? L("Try again") : L("Install and Relaunch"), primary: true) { updater.installAndRelaunch() }
             }
             .disabled(updater.busy)
             .opacity(updater.busy ? 0.5 : 1)

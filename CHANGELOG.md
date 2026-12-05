@@ -2,6 +2,15 @@
 
 Versions follow the app's version number. Dates are the days the versions were finished.
 
+## 0.20.0
+
+5 December 2026.
+
+- **Languages.** The interface is now available in English, Polish, German, Dutch, Japanese and Finnish.
+- OneDisplay follows the language of macOS by default. Choose another one under Settings, in Appearance in the main window, or in the General tab of the settings window; the change applies at once.
+- Country themes and built in layouts are shown under their local names.
+- Command line output stays in English.
+
 ## 0.19.0
 
 4 December 2026.
