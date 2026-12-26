@@ -2,6 +2,14 @@
 
 Versions follow the app's version number. Dates are the days the versions were finished.
 
+## 0.21.0
+
+26 December 2026.
+
+- **Internet** now sits next to Window Snapping in the menu bar panel. See live traffic and one minute of download and upload charts.
+- Open Internet and choose **Start test** to check download, upload and idle latency with macOS networkQuality. Tests can use significant data. Cancel or repeat at any time.
+- The Wi-Fi name is optional. Only showing it needs Location Services permission. The panel is available in all six interface languages.
+
 ## 0.20.0
 
 5 December 2026.

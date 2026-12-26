@@ -3,6 +3,23 @@
 /// `onedisplay l10ntest` checks that every text used in the interface has a complete row.
 enum Strings {
     static let table: [String: [String]] = [
+        // Internet
+        "Internet": ["Internet", "Internet", "Internet", "インターネット", "Internet"],
+        "Offline": ["Brak połączenia", "Offline", "Offline", "オフライン", "Ei yhteyttä"],
+        "Testing…": ["Pomiar…", "Test läuft…", "Bezig…", "測定中…", "Mitataan…"],
+        "Speed test": ["Test prędkości", "Geschwindigkeitstest", "Snelheidstest", "速度テスト", "Nopeustesti"],
+        "Test failed": ["Błąd pomiaru", "Test fehlgeschlagen", "Test mislukt", "測定に失敗", "Testi epäonnistui"],
+        "Test complete": ["Test zakończony", "Test beendet", "Test voltooid", "測定完了", "Testi valmis"],
+        "Ready": ["Gotowy", "Bereit", "Klaar", "準備完了", "Valmis"],
+        "Show Wi-Fi name": ["Pokaż nazwę Wi-Fi", "WLAN-Namen anzeigen", "Toon wifinaam", "Wi-Fi名を表示", "Näytä Wi-Fi-nimi"],
+        "Live traffic": ["Bieżący transfer", "Aktueller Datenverkehr", "Huidig verkeer", "現在の通信量", "Verkkoliikenne"],
+        "Last 60 s": ["Ostatnie 60 s", "Letzte 60 s", "Laatste 60 s", "直近60秒", "Viimeiset 60 s"],
+        "Download": ["Pobieranie", "Download", "Download", "ダウンロード", "Lataus"],
+        "Upload": ["Wysyłanie", "Upload", "Upload", "アップロード", "Lähetys"],
+        "Latency": ["Opóźnienie", "Latenz", "Vertraging", "遅延", "Viive"],
+        "Start test": ["Rozpocznij test", "Test starten", "Test starten", "測定を開始", "Aloita testi"],
+        "Test again": ["Powtórz test", "Erneut testen", "Opnieuw testen", "再測定", "Testaa uudelleen"],
+
         // Menu bar
         "About OneDisplay": ["O programie OneDisplay", "Über OneDisplay", "Over OneDisplay", "OneDisplayについて", "Tietoja: OneDisplay"],
         "Settings…": ["Ustawienia…", "Einstellungen …", "Instellingen…", "設定…", "Asetukset…"],

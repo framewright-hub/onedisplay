@@ -8,7 +8,7 @@ enum PanelMetrics {
     static let shadowPad: CGFloat = 26
 }
 
-enum SidePane { case settings, updates, snapping }
+enum SidePane { case settings, updates, snapping, internet }
 
 final class PanelState: ObservableObject {
     static let shared = PanelState()
@@ -186,7 +186,7 @@ struct SidePanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(ui.sideContent == .updates ? L("Updates") : (ui.sideContent == .snapping ? L("Window Snapping") : L("Settings"))).font(.system(size: 19, weight: .semibold)).foregroundStyle(Brand.text).onBackdrop()
+                Text(ui.sideContent == .internet ? L("Internet") : ui.sideContent == .updates ? L("Updates") : (ui.sideContent == .snapping ? L("Window Snapping") : L("Settings"))).font(.system(size: 19, weight: .semibold)).foregroundStyle(Brand.text).onBackdrop()
                 Spacer()
                 Button { PanelController.shared.toggleSide(nil) } label: {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Brand.muted).onBackdrop().frame(width: 26, height: 26)
@@ -195,7 +195,7 @@ struct SidePanelView: View {
                 .help(L("Close"))
             }
             .padding(.horizontal, 2)
-            if ui.sideContent == .updates { UpdatesPane() } else if ui.sideContent == .snapping { SnappingQuickPane() } else { SettingsPane() }
+            if ui.sideContent == .internet { InternetPane() } else if ui.sideContent == .updates { UpdatesPane() } else if ui.sideContent == .snapping { SnappingQuickPane() } else { SettingsPane() }
         }
         .padding(.horizontal, 14)
         .padding(.top, 16)
@@ -649,16 +649,19 @@ struct DisplaySection: View {
                     }
                 }
             }
-            // Window snapping is not tied to one display, but its layout is chosen per display and Desktop.
-            Button {
-                if PanelController.shared.visible { PanelController.shared.toggleSide(.snapping) } else { MainWindowController.shared.show(section: .snapping) }
-            } label: {
-                Tile(symbol: "rectangle.split.3x1", title: L("Window Snapping"),
-                     value: snap.enabled ? L(snap.effective(display: display.key, desktop: Desktops.current(for: display.id)?.uuid).name) : L("Off"),
-                     action: L("Open"), highlighted: snap.enabled)
+            HStack(spacing: 8) {
+                // Window snapping is not tied to one display, but its layout is chosen per display and Desktop.
+                Button {
+                    if PanelController.shared.visible { PanelController.shared.toggleSide(.snapping) } else { MainWindowController.shared.show(section: .snapping) }
+                } label: {
+                    Tile(symbol: "rectangle.split.3x1", title: L("Window Snapping"),
+                         value: snap.enabled ? L(snap.effective(display: display.key, desktop: Desktops.current(for: display.id)?.uuid).name) : L("Off"),
+                         action: L("Open"), highlighted: snap.enabled)
+                }
+                .buttonStyle(.plain)
+                .arrive(5, arriveGroup)
+                InternetTile(inPanel: arriveGroup == .panel).arrive(6, arriveGroup)
             }
-            .buttonStyle(.plain)
-            .arrive(5, arriveGroup)
             if display.control == .software {
                 Text(L("This monitor does not respond to DDC, so brightness is dimmed in software.")).font(.caption).foregroundStyle(Brand.muted).onBackdrop()
             }
@@ -688,7 +691,7 @@ struct Tile: View {
                 Image(systemName: symbol).font(.system(size: 15)).foregroundStyle(highlighted ? Brand.state : Brand.cardIcon).frame(width: 20)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.cardText).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(verbatim: value).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(highlighted ? Brand.state : Brand.cardValue)
+                    Text(verbatim: value).lineLimit(1).minimumScaleFactor(0.7).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(highlighted ? Brand.state : Brand.cardValue)
                 }
                 Spacer(minLength: 0)
             }

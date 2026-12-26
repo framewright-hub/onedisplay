@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         UserDefaults.standard.register(defaults: ["restoreOnWake": true])
+        _ = Internet.shared // Collect up to one minute before the panel opens.
         DisplayManager.shared.reload()
         MediaKeys.shared.sync()
         SnapEngine.shared.sync()
@@ -163,6 +164,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { PanelController.shared.snapshot(to: path); exit(0) }
         }
     }
+
+    func applicationWillTerminate(_ notification: Notification) { Internet.shared.cancel() }
 
     /// Clicking the Dock icon (shown while a window is open) brings the main window back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -391,9 +394,9 @@ final class PanelController {
         if !visible { show(on: nil) }
         panel.alphaValue = 1
         panel.setFrame(targetFrame(), display: true)
-        // ONEDISPLAY_SNAPSHOT_SIDE=settings|updates also opens the side window and captures both.
+        // ONEDISPLAY_SNAPSHOT_SIDE=settings|updates|snapping|internet also opens the side window and captures both.
         if let side = env["ONEDISPLAY_SNAPSHOT_SIDE"] {
-            toggleSide(side == "updates" ? .updates : (side == "snapping" ? .snapping : .settings))
+            toggleSide(side == "internet" ? .internet : side == "updates" ? .updates : (side == "snapping" ? .snapping : .settings))
             if env["ONEDISPLAY_SNAPSHOT_DETECT"] != nil, let d = DisplayManager.shared.selected { PanelState.shared.optimalFor = d.key }
             RunLoop.current.run(until: Date().addingTimeInterval(0.7))
             sidePanel.alphaValue = 1

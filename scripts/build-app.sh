@@ -40,6 +40,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHumanReadableCopyright</key><string>OneDisplay by Framewright. Apache License 2.0.</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSLocationUsageDescription</key><string>OneDisplay needs permission to show the current Wi-Fi name. Speed tests work without it.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>OneDisplay needs permission to show the current Wi-Fi name. Speed tests work without it.</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

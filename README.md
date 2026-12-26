@@ -78,7 +78,10 @@ The [installation guide](docs/INSTALL.md) covers permissions, the `onedisplay` c
 ## Permissions and privacy
 
 - OneDisplay asks for one permission, **Accessibility**, and only when you switch on media keys or window snapping. macOS needs it to let an app read keys and move windows. Everything else works without it.
-- The only network requests are for updates: once a day, and when you press Check now, the app asks GitHub for the latest release, and it downloads that release when you choose to install it. Nothing about you or your Mac is sent, and you can switch the automatic check off in Updates.
+- The Internet tile reads local interface counters. Open it for the last minute of traffic (KB/s or MB/s). This includes local transfers. The chart and last test result stay in memory.
+- **Start test** runs macOS `networkQuality`. It transfers data to and from Apple's test service and can use substantial bandwidth on metered networks. The live reading includes other traffic. The final result shows download and upload in Mb/s and idle latency in milliseconds when available.
+- **Show Wi-Fi name** optionally requests Location Services permission to read the network name. OneDisplay does not request coordinates. The test works without permission.
+- Update checks contact GitHub once a day and when you press Check now. Downloads start when you choose to install an update. Automatic checks can be disabled in Updates.
 - No analytics, no account, no telemetry.
 
 ## Using it

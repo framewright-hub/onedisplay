@@ -3,13 +3,14 @@ import SwiftUI
 
 /// Sections of the main window's sidebar.
 enum MainSection: String, CaseIterable, Identifiable {
-    case displays, optimal, snapping, appearance, keys, updates
+    case displays, optimal, snapping, internet, appearance, keys, updates
     var id: String { rawValue }
     var title: String {
         switch self {
         case .displays: return L("Displays")
         case .optimal: return L("Optimal Setup")
         case .snapping: return L("Window Snapping")
+        case .internet: return L("Internet")
         case .appearance: return L("Appearance")
         case .keys: return L("Keys and Startup")
         case .updates: return L("Updates")
@@ -20,6 +21,7 @@ enum MainSection: String, CaseIterable, Identifiable {
         case .displays: return "display.2"
         case .optimal: return "wand.and.stars"
         case .snapping: return "rectangle.split.3x1"
+        case .internet: return "network"
         case .appearance: return "paintpalette"
         case .keys: return "keyboard"
         case .updates: return "arrow.triangle.2.circlepath"
@@ -191,6 +193,8 @@ struct MainWindowView: View {
                     }
                 case .snapping:
                     SnappingSection()
+                case .internet:
+                    InternetPane().frame(width: 312).arrive(0, .main)
                 case .appearance:
                     SectionLabel(text: L("Language"))
                     Card { LanguageMenuRow() }.frame(width: 460).arrive(0, .main)
